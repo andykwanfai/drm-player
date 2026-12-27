@@ -96,24 +96,46 @@
 
     .mode-switch {
       display: flex;
-      gap: 8px;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
       margin-bottom: 20px;
     }
-    .mode-btn {
-      flex: 1;
-      padding: 11px 12px;
-      border: 1px solid #333;
-      border-radius: 6px;
-      background: #0d0d0d;
-      color: #bbb;
+    .mode-label {
       font-size: 0.88rem;
       font-weight: 700;
+      color: #6b7280;
       cursor: pointer;
+      user-select: none;
     }
-    .mode-btn[aria-pressed="true"] {
+    .mode-label.active { color: #fff; }
+    .switch {
+      position: relative;
+      width: 58px;
+      height: 32px;
+      padding: 0;
+      border: 1px solid #333;
+      border-radius: 999px;
+      background: #0d0d0d;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .switch[aria-checked="true"] {
       background: #1e3a8a;
       border-color: #2563eb;
-      color: #fff;
+    }
+    .switch-knob {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #e5e7eb;
+      transition: transform 0.15s ease;
+    }
+    .switch[aria-checked="true"] .switch-knob {
+      transform: translateX(26px);
     }
 
     form {
@@ -143,7 +165,7 @@
       transition: border-color 0.2s;
     }
     input[type="text"]:focus,
-    .mode-btn:focus,
+    .switch:focus,
     .btn-load:focus,
     .btn-file:focus,
     .back-link:focus,
@@ -359,9 +381,12 @@
       </div>
       <p class="hint-keys">D-pad: Up/Down move, Left/Right change mode, OK select</p>
 
-      <div class="mode-switch" role="tablist" aria-label="Input mode">
-        <button type="button" class="mode-btn" id="modeUrl" aria-pressed="true">URL mode</button>
-        <button type="button" class="mode-btn" id="modeFile" aria-pressed="false">File mode</button>
+      <div class="mode-switch">
+        <span class="mode-label active" id="modeUrlLabel">URL</span>
+        <button type="button" class="switch" id="modeSwitch" role="switch" aria-checked="false" aria-label="Switch between URL and File">
+          <span class="switch-knob"></span>
+        </button>
+        <span class="mode-label" id="modeFileLabel">File</span>
       </div>
 
       <form id="userInputForm" onsubmit="return false;">
@@ -438,8 +463,9 @@
     function setMode(mode) {
       state.mode = mode;
       const urlMode = mode === 'url';
-      document.getElementById('modeUrl').setAttribute('aria-pressed', urlMode ? 'true' : 'false');
-      document.getElementById('modeFile').setAttribute('aria-pressed', urlMode ? 'false' : 'true');
+      document.getElementById('modeSwitch').setAttribute('aria-checked', urlMode ? 'false' : 'true');
+      document.getElementById('modeUrlLabel').classList.toggle('active', urlMode);
+      document.getElementById('modeFileLabel').classList.toggle('active', !urlMode);
       document.getElementById('urlPanel').classList.toggle('hidden', !urlMode);
       document.getElementById('filePanel').classList.toggle('active', !urlMode);
       document.getElementById('manifestUri').required = urlMode;
@@ -448,8 +474,8 @@
 
     function formFocusables() {
       const ids = state.mode === 'url'
-        ? ['modeUrl', 'modeFile', 'manifestUri', 'licenseUrl', 'loadBtn', 'backLink']
-        : ['modeUrl', 'modeFile', 'openFileBtn', 'loadBtn', 'backLink'];
+        ? ['modeSwitch', 'manifestUri', 'licenseUrl', 'loadBtn', 'backLink']
+        : ['modeSwitch', 'openFileBtn', 'loadBtn', 'backLink'];
       return ids.map((id) => document.getElementById(id)).filter(Boolean);
     }
 
@@ -746,15 +772,14 @@
         moveFormFocus(-1);
         return;
       }
-      if ((key === 'ArrowLeft' || key === 'ArrowRight') && (active.id === 'modeUrl' || active.id === 'modeFile')) {
+      if ((key === 'ArrowLeft' || key === 'ArrowRight') && active.id === 'modeSwitch') {
         e.preventDefault();
         setMode(key === 'ArrowRight' ? 'file' : 'url');
-        document.getElementById(key === 'ArrowRight' ? 'modeFile' : 'modeUrl').focus();
+        document.getElementById('modeSwitch').focus();
         return;
       }
       if (key === 'Enter' || key === ' ') {
-        if (active.id === 'modeUrl') { e.preventDefault(); setMode('url'); }
-        else if (active.id === 'modeFile') { e.preventDefault(); setMode('file'); }
+        if (active.id === 'modeSwitch') { e.preventDefault(); setMode(state.mode === 'url' ? 'file' : 'url'); }
         else if (active.id === 'openFileBtn') { e.preventDefault(); document.getElementById('txtFile').click(); }
         else if (active.id === 'loadBtn') { e.preventDefault(); loadVideo(); }
         else if (isTextField(active) && key === 'Enter') {
@@ -849,8 +874,11 @@
       }
     }
 
-    document.getElementById('modeUrl').addEventListener('click', () => setMode('url'));
-    document.getElementById('modeFile').addEventListener('click', () => setMode('file'));
+    document.getElementById('modeSwitch').addEventListener('click', () => {
+      setMode(state.mode === 'url' ? 'file' : 'url');
+    });
+    document.getElementById('modeUrlLabel').addEventListener('click', () => setMode('url'));
+    document.getElementById('modeFileLabel').addEventListener('click', () => setMode('file'));
     document.getElementById('loadBtn').addEventListener('click', loadVideo);
     document.getElementById('openFileBtn').addEventListener('click', () => {
       document.getElementById('txtFile').click();
@@ -904,7 +932,7 @@
       showError('Shaka Player UI library failed to load.');
     });
 
-    document.getElementById('modeUrl').focus();
+    document.getElementById('modeSwitch').focus();
   </script>
 </body>
 

@@ -145,7 +145,7 @@ Powered by [Shaka Player](https://github.com/shaka-project/shaka-player), this p
 - Browser support detection
 
 **Usage:**
-1. Choose **URL mode** or **File mode**
+1. Use the switch to choose **URL** or **File**
 2. URL mode: enter the MPD manifest URL and the Widevine license server URL
 3. File mode: open a TXT file. Line 1 is the MPD URL, line 2 is the license URL:
 
@@ -157,7 +157,7 @@ https://license-server.example.com/widevine
 4. Click **Load & Play**
 
 **D-pad:**
-- Form: Up/Down moves focus, Left/Right switches URL/File mode, OK activates the focused control
+- Form: Up/Down moves focus, Left/Right or OK flips the URL/File switch, OK activates the focused control
 - Player: OK shows the overlay or activates Play / Resolution / Fullscreen; Left/Right moves among those controls (or seeks when the overlay is hidden); Up/Down changes resolution; Back hides the overlay
 
 ---
