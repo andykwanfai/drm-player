@@ -37,9 +37,12 @@
       display: block;
       overflow: hidden;
       background: #000;
+      width: 100%;
+      height: 100%;
     }
 
-    body.playing #container {
+    body.playing #container,
+    #container[hidden] {
       display: none !important;
     }
 
@@ -261,13 +264,9 @@
     #video-container,
     #video-container.shaka-video-container {
       display: none;
-      position: fixed !important;
-      top: 0 !important;
-      left: 0 !important;
-      right: 0 !important;
-      bottom: 0 !important;
-      width: 100% !important;
-      height: 100% !important;
+      position: relative;
+      width: 100%;
+      height: 100vh;
       background: #000;
       z-index: 9999;
     }
@@ -276,6 +275,14 @@
     body.playing #video-container.shaka-video-container {
       display: -webkit-flex !important;
       display: flex !important;
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      height: 100vh !important;
     }
 
     #video-container video {
@@ -368,6 +375,21 @@
 </head>
 
 <body>
+  <!-- ── Shaka video container ── -->
+  <div id="video-container" data-shaka-player-container>
+    <video autoplay data-shaka-player id="video"></video>
+    <div id="player-error"></div>
+    <div id="tv-overlay">
+      <div class="tv-status" id="tvStatus">Playing</div>
+      <div class="tv-bar">
+        <button type="button" class="tv-btn" id="tvPlay">Pause</button>
+        <button type="button" class="tv-btn" id="tvRes">Resolution: Auto</button>
+        <button type="button" class="tv-btn" id="tvFull">Fullscreen</button>
+      </div>
+    </div>
+    <div id="res-menu" role="listbox" aria-label="Resolution"></div>
+  </div>
+
   <!-- ── Form ── -->
   <div id="container">
     <div class="card">
@@ -414,21 +436,6 @@
 
       <a class="back-link" href="index.html" id="backLink">&larr; Back to main player</a>
     </div>
-  </div>
-
-  <!-- ── Shaka video container ── -->
-  <div id="video-container" data-shaka-player-container>
-    <video autoplay data-shaka-player id="video"></video>
-    <div id="player-error"></div>
-    <div id="tv-overlay">
-      <div class="tv-status" id="tvStatus">Playing</div>
-      <div class="tv-bar">
-        <button type="button" class="tv-btn" id="tvPlay">Pause</button>
-        <button type="button" class="tv-btn" id="tvRes">Resolution: Auto</button>
-        <button type="button" class="tv-btn" id="tvFull">Fullscreen</button>
-      </div>
-    </div>
-    <div id="res-menu" role="listbox" aria-label="Resolution"></div>
   </div>
 
   <script>
@@ -561,7 +568,7 @@
       const player = getPlayer();
       document.getElementById('tvPlay').textContent = video.paused ? 'Play' : 'Pause';
       document.getElementById('tvRes').textContent = 'Resolution: ' + currentResolutionLabel(player);
-      document.getElementById('tvFull').textContent = document.fullscreenElement ? 'Exit full screen' : 'Fullscreen';
+      document.getElementById('tvFull').textContent = fullscreenElement() ? 'Exit full screen' : 'Fullscreen';
       const live = player.isLive();
       document.getElementById('tvStatus').textContent =
         (video.paused ? 'Paused' : 'Playing') +
@@ -668,15 +675,45 @@
       return e.key;
     }
 
+    function fullscreenElement() {
+      return document.fullscreenElement || document.webkitFullscreenElement || null;
+    }
+
+    function requestElementFullscreen(el) {
+      const req = el.requestFullscreen || el.webkitRequestFullscreen || el.webkitRequestFullScreen;
+      if (!req) return Promise.reject(new Error('Fullscreen unavailable'));
+      return Promise.resolve(req.call(el));
+    }
+
+    function exitElementFullscreen() {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen || document.webkitCancelFullScreen;
+      if (!exit) return Promise.resolve();
+      return Promise.resolve(exit.call(document));
+    }
+
     async function toggleFullscreen() {
       const container = document.getElementById('video-container');
       try {
-        if (document.fullscreenElement) await document.exitFullscreen();
-        else await container.requestFullscreen();
+        if (fullscreenElement()) await exitElementFullscreen();
+        else await requestElementFullscreen(container);
       } catch (err) {
         showError('Fullscreen is not available in this browser.');
       }
       refreshPlayerLabels();
+    }
+
+    function showPlayerView() {
+      const form = document.getElementById('container');
+      const vc = document.getElementById('video-container');
+      if (document.activeElement && document.activeElement.blur) {
+        document.activeElement.blur();
+      }
+      form.hidden = true;
+      form.style.display = 'none';
+      document.body.classList.add('playing');
+      vc.style.display = 'flex';
+      window.scrollTo(0, 0);
+      requestElementFullscreen(vc).catch(() => {});
     }
 
     function seekBy(seconds) {
@@ -731,13 +768,7 @@
 
         await player.load(manifestUri);
 
-        if (document.activeElement && document.activeElement.blur) {
-          document.activeElement.blur();
-        }
-        window.scrollTo(0, 0);
-        document.body.classList.add('playing');
-        document.getElementById('container').style.display = 'none';
-        document.getElementById('video-container').style.display = 'flex';
+        showPlayerView();
         video.setAttribute('tabindex', '0');
         state.playing = true;
         state.abrEnabled = true;
@@ -917,6 +948,7 @@
     document.getElementById('video').addEventListener('play', refreshPlayerLabels);
     document.getElementById('video').addEventListener('pause', refreshPlayerLabels);
     document.addEventListener('fullscreenchange', refreshPlayerLabels);
+    document.addEventListener('webkitfullscreenchange', refreshPlayerLabels);
 
     document.addEventListener('keydown', (e) => {
       if (state.playing) handlePlayerKey(e);
