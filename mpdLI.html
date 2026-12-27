@@ -32,7 +32,7 @@
     #container {
       text-align: center;
       width: 100%;
-      max-width: 500px;
+      max-width: 640px;
       padding: 16px;
       transition: opacity 0.35s ease, transform 0.35s ease;
     }
@@ -62,7 +62,7 @@
       margin-bottom: 20px;
     }
 
-    .tags { display: flex; gap: 6px; justify-content: center; margin-bottom: 22px; }
+    .tags { display: flex; gap: 6px; justify-content: center; margin-bottom: 18px; }
     .tag {
       font-size: 0.68rem; font-weight: 600;
       padding: 3px 10px; border-radius: 20px;
@@ -71,6 +71,35 @@
     .tag-shaka { background: #2563eb; color: #fff; }
     .tag-widevine { background: #15803d; color: #fff; }
     .tag-dash { background: #dc2626; color: #fff; }
+
+    .hint-keys {
+      font-size: 0.75rem;
+      color: #6b7280;
+      margin-bottom: 18px;
+      line-height: 1.4;
+    }
+
+    .mode-switch {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .mode-btn {
+      flex: 1;
+      padding: 11px 12px;
+      border: 1px solid #333;
+      border-radius: 6px;
+      background: #0d0d0d;
+      color: #bbb;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mode-btn[aria-pressed="true"] {
+      background: #1e3a8a;
+      border-color: #2563eb;
+      color: #fff;
+    }
 
     form {
       display: flex;
@@ -98,12 +127,52 @@
       font-size: 0.88rem;
       transition: border-color 0.2s;
     }
-    input[type="text"]:focus {
+    input[type="text"]:focus,
+    .mode-btn:focus,
+    .btn-load:focus,
+    .btn-file:focus,
+    .back-link:focus,
+    .tv-btn:focus,
+    .res-item:focus {
       outline: none;
-      border-color: #2563eb;
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.35);
     }
     input[type="text"]::placeholder { color: #555; }
+
+    .file-panel { display: none; }
+    .file-panel.active { display: block; }
+    .url-panel.hidden { display: none; }
+
+    .btn-file {
+      width: 100%;
+      padding: 13px;
+      margin-bottom: 12px;
+      border: 1px dashed #3b82f6;
+      border-radius: 6px;
+      background: #0d1b33;
+      color: #93c5fd;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .file-meta {
+      min-height: 3.2em;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      background: #0d0d0d;
+      border: 1px solid #333;
+      border-radius: 6px;
+      color: #9ca3af;
+      font-size: 0.8rem;
+      line-height: 1.45;
+      word-break: break-all;
+    }
+    .file-hint {
+      font-size: 0.75rem;
+      color: #6b7280;
+      margin-bottom: 14px;
+    }
 
     .btn-load {
       padding: 13px;
@@ -130,7 +199,7 @@
     .back-link:hover { text-decoration: underline; }
 
     /* ── Error ── */
-    #error {
+    #error, #player-error {
       display: none;
       margin-top: 12px;
       padding: 10px;
@@ -140,6 +209,15 @@
       color: #f87171;
       font-size: 0.82rem;
       text-align: center;
+    }
+    #player-error {
+      position: absolute;
+      left: 50%;
+      top: 24px;
+      transform: translateX(-50%);
+      z-index: 80;
+      max-width: 80%;
+      margin-top: 0;
     }
 
     /* ── Video container ── */
@@ -158,6 +236,74 @@
       height: 100%;
       object-fit: contain;
     }
+
+    #tv-overlay {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 64px;
+      z-index: 70;
+      padding: 18px 20px 16px;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.82));
+      display: none;
+    }
+    #tv-overlay.visible { display: block; }
+
+    .tv-status {
+      color: #fff;
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+      text-shadow: 0 1px 2px #000;
+    }
+
+    .tv-bar {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .tv-btn {
+      min-width: 140px;
+      padding: 12px 16px;
+      border: 1px solid #444;
+      border-radius: 8px;
+      background: rgba(20, 20, 20, 0.92);
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #res-menu {
+      display: none;
+      position: absolute;
+      left: 50%;
+      bottom: 168px;
+      transform: translateX(-50%);
+      z-index: 75;
+      min-width: 220px;
+      max-height: 50vh;
+      overflow: auto;
+      background: rgba(18, 18, 18, 0.96);
+      border: 1px solid #333;
+      border-radius: 10px;
+      padding: 8px;
+    }
+    #res-menu.visible { display: block; }
+    .res-item {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      margin-bottom: 4px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: transparent;
+      color: #eee;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .res-item.active { color: #93c5fd; }
 
     /* Shaka UI overrides */
     .shaka-overflow-menu {
@@ -185,65 +331,336 @@
         <span class="tag tag-widevine">Widevine</span>
         <span class="tag tag-dash">DASH</span>
       </div>
+      <p class="hint-keys">D-pad: Up/Down move, Left/Right change mode, OK select</p>
+
+      <div class="mode-switch" role="tablist" aria-label="Input mode">
+        <button type="button" class="mode-btn" id="modeUrl" aria-pressed="true">URL mode</button>
+        <button type="button" class="mode-btn" id="modeFile" aria-pressed="false">File mode</button>
+      </div>
 
       <form id="userInputForm" onsubmit="return false;">
-        <label for="manifestUri">MPD Manifest URL <span style="color:#f87171">*</span></label>
-        <input type="text" id="manifestUri" placeholder="https://example.com/content/manifest.mpd" required autofocus>
+        <div id="urlPanel" class="url-panel">
+          <label for="manifestUri">MPD Manifest URL <span style="color:#f87171">*</span></label>
+          <input type="text" id="manifestUri" placeholder="https://example.com/content/manifest.mpd" required autofocus>
 
-        <label for="licenseUrl">Widevine License URL <span style="color:#f87171">*</span></label>
-        <input type="text" id="licenseUrl" placeholder="https://license-server.example.com/widevine" required>
+          <label for="licenseUrl">Widevine License URL <span style="color:#f87171">*</span></label>
+          <input type="text" id="licenseUrl" placeholder="https://license-server.example.com/widevine" required>
+        </div>
 
-        <button type="button" class="btn-load" id="loadBtn" onclick="loadVideo()">
+        <div id="filePanel" class="file-panel">
+          <p class="file-hint">Open a JSON file: { "url": "…", "license": "…" }</p>
+          <button type="button" class="btn-file" id="openFileBtn">Open JSON file</button>
+          <input type="file" id="jsonFile" accept=".json,application/json" hidden>
+          <div class="file-meta" id="fileMeta">No file loaded.</div>
+        </div>
+
+        <button type="button" class="btn-load" id="loadBtn">
           &#9654; Load &amp; Play
         </button>
 
         <div id="error"></div>
       </form>
 
-      <a class="back-link" href="index.html">&larr; Back to main player</a>
+      <a class="back-link" href="index.html" id="backLink">&larr; Back to main player</a>
     </div>
   </div>
 
   <!-- ── Shaka video container ── -->
   <div id="video-container" data-shaka-player-container>
     <video autoplay data-shaka-player id="video"></video>
+    <div id="player-error"></div>
+    <div id="tv-overlay">
+      <div class="tv-status" id="tvStatus">Playing</div>
+      <div class="tv-bar">
+        <button type="button" class="tv-btn" id="tvPlay">Pause</button>
+        <button type="button" class="tv-btn" id="tvRes">Resolution: Auto</button>
+        <button type="button" class="tv-btn" id="tvFull">Fullscreen</button>
+      </div>
+    </div>
+    <div id="res-menu" role="listbox" aria-label="Resolution"></div>
   </div>
 
   <script>
     'use strict';
 
+    const state = {
+      mode: 'url',
+      fileUrl: '',
+      fileLicense: '',
+      fileName: '',
+      playing: false,
+      overlayTimer: 0,
+      overlayIndex: 0,
+      resMenuOpen: false,
+      abrEnabled: true,
+    };
+
+    const overlayButtons = () => [
+      document.getElementById('tvPlay'),
+      document.getElementById('tvRes'),
+      document.getElementById('tvFull'),
+    ];
+
     function showError(msg) {
-      const el = document.getElementById('error');
+      const formVisible = document.getElementById('container').style.display !== 'none';
+      const el = document.getElementById(formVisible ? 'error' : 'player-error');
       el.textContent = msg;
       el.style.display = 'block';
       setTimeout(() => (el.style.display = 'none'), 6000);
     }
 
-    async function loadVideo() {
-      const manifestUri = document.getElementById('manifestUri').value.trim();
-      const licenseUrl  = document.getElementById('licenseUrl').value.trim();
+    function setMode(mode) {
+      state.mode = mode;
+      const urlMode = mode === 'url';
+      document.getElementById('modeUrl').setAttribute('aria-pressed', urlMode ? 'true' : 'false');
+      document.getElementById('modeFile').setAttribute('aria-pressed', urlMode ? 'false' : 'true');
+      document.getElementById('urlPanel').classList.toggle('hidden', !urlMode);
+      document.getElementById('filePanel').classList.toggle('active', !urlMode);
+      document.getElementById('manifestUri').required = urlMode;
+      document.getElementById('licenseUrl').required = urlMode;
+    }
 
-      if (!manifestUri) return showError('MPD manifest URL is required.');
-      if (!licenseUrl)  return showError('Widevine license URL is required.');
+    function formFocusables() {
+      const ids = state.mode === 'url'
+        ? ['modeUrl', 'modeFile', 'manifestUri', 'licenseUrl', 'loadBtn', 'backLink']
+        : ['modeUrl', 'modeFile', 'openFileBtn', 'loadBtn', 'backLink'];
+      return ids.map((id) => document.getElementById(id)).filter(Boolean);
+    }
+
+    function moveFormFocus(delta) {
+      const items = formFocusables();
+      const current = document.activeElement;
+      let index = items.indexOf(current);
+      if (index < 0) index = 0;
+      else index = (index + delta + items.length) % items.length;
+      items[index].focus();
+    }
+
+    function isTextField(el) {
+      return el && el.tagName === 'INPUT' && el.type === 'text';
+    }
+
+    function parseLicenseFile(text) {
+      const cleaned = text.replace(/^\uFEFF/, '').trim();
+      const data = JSON.parse(cleaned);
+      if (!data || typeof data !== 'object' || Array.isArray(data)) {
+        throw new Error('JSON must be an object: { "url", "license" }.');
+      }
+      const url = typeof data.url === 'string' ? data.url.trim() : '';
+      const license = typeof data.license === 'string' ? data.license.trim() : '';
+      if (!url) throw new Error('JSON is missing "url".');
+      if (!license) throw new Error('JSON is missing "license".');
+      return { url, license };
+    }
+
+    function updateFileMeta() {
+      const el = document.getElementById('fileMeta');
+      if (!state.fileUrl || !state.fileLicense) {
+        el.textContent = 'No file loaded.';
+        return;
+      }
+      el.textContent = state.fileName + ' loaded. URL and license are ready.';
+    }
+
+    function currentSources() {
+      if (state.mode === 'file') {
+        return { manifestUri: state.fileUrl, licenseUrl: state.fileLicense };
+      }
+      return {
+        manifestUri: document.getElementById('manifestUri').value.trim(),
+        licenseUrl: document.getElementById('licenseUrl').value.trim(),
+      };
+    }
+
+    function waitForUi() {
+      return new Promise((resolve, reject) => {
+        const video = document.getElementById('video');
+        if (video.ui) return resolve(video.ui);
+        const timer = setTimeout(() => reject(new Error('Shaka Player UI library failed to load.')), 10000);
+        document.addEventListener('shaka-ui-loaded', () => {
+          clearTimeout(timer);
+          resolve(video.ui);
+        }, { once: true });
+      });
+    }
+
+    function getPlayer() {
+      const video = document.getElementById('video');
+      return video.ui.getControls().getPlayer();
+    }
+
+    function uniqueResolutions(player) {
+      const tracks = player.getVariantTracks() || [];
+      const byHeight = new Map();
+      tracks.forEach((track) => {
+        if (!track.height) return;
+        const prev = byHeight.get(track.height);
+        if (!prev || (track.bandwidth || 0) > (prev.bandwidth || 0)) {
+          byHeight.set(track.height, track);
+        }
+      });
+      return [...byHeight.values()].sort((a, b) => b.height - a.height);
+    }
+
+    function currentResolutionLabel(player) {
+      if (state.abrEnabled) return 'Auto';
+      const active = (player.getVariantTracks() || []).find((t) => t.active);
+      return active && active.height ? active.height + 'p' : 'Auto';
+    }
+
+    function refreshPlayerLabels() {
+      const video = document.getElementById('video');
+      const player = getPlayer();
+      document.getElementById('tvPlay').textContent = video.paused ? 'Play' : 'Pause';
+      document.getElementById('tvRes').textContent = 'Resolution: ' + currentResolutionLabel(player);
+      document.getElementById('tvFull').textContent = document.fullscreenElement ? 'Exit full screen' : 'Fullscreen';
+      const live = player.isLive();
+      document.getElementById('tvStatus').textContent =
+        (video.paused ? 'Paused' : 'Playing') +
+        (live ? ' · Live' : '') +
+        ' · ' + currentResolutionLabel(player);
+    }
+
+    function showOverlay() {
+      const overlay = document.getElementById('tv-overlay');
+      overlay.classList.add('visible');
+      refreshPlayerLabels();
+      overlayButtons()[state.overlayIndex].focus();
+      clearTimeout(state.overlayTimer);
+      state.overlayTimer = setTimeout(hideOverlay, 5000);
+    }
+
+    function hideOverlay() {
+      if (state.resMenuOpen) return;
+      document.getElementById('tv-overlay').classList.remove('visible');
+      document.getElementById('video').focus();
+    }
+
+    function openResMenu() {
+      const player = getPlayer();
+      const menu = document.getElementById('res-menu');
+      const tracks = uniqueResolutions(player);
+      menu.innerHTML = '';
+
+      const autoBtn = document.createElement('button');
+      autoBtn.type = 'button';
+      autoBtn.className = 'res-item' + (state.abrEnabled ? ' active' : '');
+      autoBtn.textContent = 'Auto';
+      autoBtn.addEventListener('click', () => applyResolution(null));
+      menu.appendChild(autoBtn);
+
+      tracks.forEach((track) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'res-item' + (!state.abrEnabled && track.active ? ' active' : '');
+        btn.textContent = track.height + 'p';
+        btn.addEventListener('click', () => applyResolution(track));
+        menu.appendChild(btn);
+      });
+
+      state.resMenuOpen = true;
+      menu.classList.add('visible');
+      document.getElementById('tv-overlay').classList.add('visible');
+      const active = menu.querySelector('.res-item.active') || menu.querySelector('.res-item');
+      if (active) active.focus();
+    }
+
+    function closeResMenu() {
+      state.resMenuOpen = false;
+      document.getElementById('res-menu').classList.remove('visible');
+      document.getElementById('tvRes').focus();
+    }
+
+    function applyResolution(track) {
+      const player = getPlayer();
+      if (!track) {
+        state.abrEnabled = true;
+        player.configure({ abr: { enabled: true } });
+      } else {
+        state.abrEnabled = false;
+        player.configure({ abr: { enabled: false } });
+        player.selectVariantTrack(track, true);
+      }
+      closeResMenu();
+      refreshPlayerLabels();
+      showOverlay();
+    }
+
+    function cycleResolution(delta) {
+      const player = getPlayer();
+      const tracks = uniqueResolutions(player);
+      const options = [null, ...tracks];
+      let index = 0;
+      if (!state.abrEnabled) {
+        const active = tracks.find((t) => t.active);
+        index = Math.max(0, options.findIndex((t) => t && active && t.height === active.height));
+      }
+      index = (index + delta + options.length) % options.length;
+      state.overlayIndex = 1;
+      applyResolution(options[index]);
+    }
+
+    function normalizeKey(e) {
+      const byCode = {
+        19: 'ArrowUp',
+        20: 'ArrowDown',
+        21: 'ArrowLeft',
+        22: 'ArrowRight',
+        23: 'Enter',
+        66: 'Enter',
+        4: 'BrowserBack',
+        461: 'BrowserBack',
+      };
+      if (byCode[e.keyCode]) return byCode[e.keyCode];
+      if (e.key === 'Up') return 'ArrowUp';
+      if (e.key === 'Down') return 'ArrowDown';
+      if (e.key === 'Left') return 'ArrowLeft';
+      if (e.key === 'Right') return 'ArrowRight';
+      if (e.key === 'Select' || e.key === 'Accept') return 'Enter';
+      return e.key;
+    }
+
+    async function toggleFullscreen() {
+      const container = document.getElementById('video-container');
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await container.requestFullscreen();
+      } catch (err) {
+        showError('Fullscreen is not available in this browser.');
+      }
+      refreshPlayerLabels();
+    }
+
+    function seekBy(seconds) {
+      const video = document.getElementById('video');
+      const player = getPlayer();
+      if (player.isLive()) return;
+      const duration = Number.isFinite(video.duration) ? video.duration : video.currentTime + seconds;
+      video.currentTime = Math.max(0, Math.min(duration, video.currentTime + seconds));
+    }
+
+    async function loadVideo() {
+      const { manifestUri, licenseUrl } = currentSources();
+
+      if (!manifestUri) return showError(state.mode === 'file' ? 'Open a JSON file with "url" first.' : 'MPD manifest URL is required.');
+      if (!licenseUrl)  return showError(state.mode === 'file' ? 'Open a JSON file with "license" first.' : 'Widevine license URL is required.');
 
       const loadBtn = document.getElementById('loadBtn');
       loadBtn.disabled = true;
       loadBtn.textContent = 'Loading…';
 
       try {
-        // Ensure Shaka is supported
         if (!shaka.Player.isBrowserSupported()) {
           throw new Error('Your browser does not support Shaka Player.');
         }
 
-        const video = document.getElementById('video');
-        const ui = video['ui'];
+        const ui = await waitForUi();
         const controls = ui.getControls();
         const player = controls.getPlayer();
+        const video = document.getElementById('video');
 
-        // Configure UI
         ui.configure({
-          enableKeyboardPlaybackControls: true,
+          enableKeyboardPlaybackControls: false,
           seekBarColors: {
             base: 'rgba(255,255,255,.2)',
             buffered: 'rgba(255,255,255,.4)',
@@ -251,7 +668,6 @@
           },
         });
 
-        // Configure DRM
         player.configure({
           drm: {
             servers: {
@@ -259,29 +675,31 @@
             },
             clearKeys: {},
           },
+          abr: { enabled: true },
         });
 
-        // Error listeners
         player.addEventListener('error', (e) => onPlayerError(e.detail));
         controls.addEventListener('error', (e) => onPlayerError(e.detail));
 
-        // Load manifest
         await player.load(manifestUri);
 
-        // Switch to video view
         document.getElementById('container').classList.add('hide');
         setTimeout(() => {
           document.getElementById('container').style.display = 'none';
         }, 350);
         document.getElementById('video-container').style.display = 'block';
-
-        console.log('Video loaded successfully:', manifestUri);
-
+        video.setAttribute('tabindex', '0');
+        state.playing = true;
+        state.abrEnabled = true;
+        state.overlayIndex = 0;
+        showOverlay();
+        video.play().catch(() => {});
       } catch (err) {
         console.error('Load error:', err);
-        showError(err.message || 'Failed to load the video.');
+        const detail = err && (err.message || (err.code ? 'code ' + err.code : ''));
+        showError(detail ? 'Failed to load the video: ' + detail : 'Failed to load the video.');
         loadBtn.disabled = false;
-        loadBtn.textContent = '▶ Load & Play';
+        loadBtn.innerHTML = '&#9654; Load &amp; Play';
       }
     }
 
@@ -290,7 +708,169 @@
       showError(`Playback error (code ${error.code}). Check console for details.`);
     }
 
-    // Shaka UI events
+    function handleFormKey(e) {
+      const key = normalizeKey(e);
+      const active = document.activeElement;
+
+      if (key === 'ArrowDown') {
+        e.preventDefault();
+        moveFormFocus(1);
+        return;
+      }
+      if (key === 'ArrowUp') {
+        e.preventDefault();
+        moveFormFocus(-1);
+        return;
+      }
+      if ((key === 'ArrowLeft' || key === 'ArrowRight') && (active.id === 'modeUrl' || active.id === 'modeFile')) {
+        e.preventDefault();
+        setMode(key === 'ArrowRight' ? 'file' : 'url');
+        document.getElementById(key === 'ArrowRight' ? 'modeFile' : 'modeUrl').focus();
+        return;
+      }
+      if (key === 'Enter' || key === ' ') {
+        if (active.id === 'modeUrl') { e.preventDefault(); setMode('url'); }
+        else if (active.id === 'modeFile') { e.preventDefault(); setMode('file'); }
+        else if (active.id === 'openFileBtn') { e.preventDefault(); document.getElementById('jsonFile').click(); }
+        else if (active.id === 'loadBtn') { e.preventDefault(); loadVideo(); }
+        else if (isTextField(active) && key === 'Enter') {
+          e.preventDefault();
+          moveFormFocus(1);
+        }
+      }
+    }
+
+    function handlePlayerKey(e) {
+      const key = normalizeKey(e);
+      const overlayVisible = document.getElementById('tv-overlay').classList.contains('visible');
+
+      if (key === 'BrowserBack' || key === 'Escape') {
+        if (state.resMenuOpen) {
+          e.preventDefault();
+          closeResMenu();
+          return;
+        }
+        if (overlayVisible) {
+          e.preventDefault();
+          hideOverlay();
+          return;
+        }
+      }
+
+      if (state.resMenuOpen) {
+        const items = [...document.querySelectorAll('#res-menu .res-item')];
+        const index = items.indexOf(document.activeElement);
+        if (key === 'ArrowDown' || key === 'ArrowUp') {
+          e.preventDefault();
+          const next = key === 'ArrowDown'
+            ? (index + 1) % items.length
+            : (index - 1 + items.length) % items.length;
+          items[next].focus();
+        } else if (key === 'Enter' || key === ' ') {
+          e.preventDefault();
+          if (document.activeElement && document.activeElement.classList.contains('res-item')) {
+            document.activeElement.click();
+          }
+        } else if (key === 'Escape' || key === 'Backspace' || key === 'BrowserBack' || key === 'ArrowLeft') {
+          e.preventDefault();
+          closeResMenu();
+        }
+        return;
+      }
+
+      if (key === 'ArrowLeft' || key === 'ArrowRight') {
+        e.preventDefault();
+        if (!overlayVisible) {
+          seekBy(key === 'ArrowRight' ? 10 : -10);
+          showOverlay();
+          return;
+        }
+        state.overlayIndex = key === 'ArrowRight'
+          ? (state.overlayIndex + 1) % 3
+          : (state.overlayIndex + 2) % 3;
+        showOverlay();
+        return;
+      }
+
+      if (key === 'ArrowUp' || key === 'ArrowDown') {
+        e.preventDefault();
+        if (!overlayVisible) {
+          showOverlay();
+          state.overlayIndex = 1;
+          overlayButtons()[1].focus();
+          return;
+        }
+        cycleResolution(key === 'ArrowUp' ? -1 : 1);
+        return;
+      }
+
+      if (key === 'Enter' || key === ' ') {
+        e.preventDefault();
+        if (!overlayVisible) {
+          const video = document.getElementById('video');
+          if (video.paused) video.play();
+          else video.pause();
+          showOverlay();
+          return;
+        }
+        overlayButtons()[state.overlayIndex].click();
+        if (!state.resMenuOpen) showOverlay();
+        return;
+      }
+
+      if (key === 'f' || key === 'F') {
+        e.preventDefault();
+        toggleFullscreen();
+        showOverlay();
+      }
+    }
+
+    document.getElementById('modeUrl').addEventListener('click', () => setMode('url'));
+    document.getElementById('modeFile').addEventListener('click', () => setMode('file'));
+    document.getElementById('loadBtn').addEventListener('click', loadVideo);
+    document.getElementById('openFileBtn').addEventListener('click', () => {
+      document.getElementById('jsonFile').click();
+    });
+    document.getElementById('jsonFile').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = parseLicenseFile(String(reader.result || ''));
+          state.fileUrl = parsed.url;
+          state.fileLicense = parsed.license;
+          state.fileName = file.name;
+          updateFileMeta();
+        } catch (err) {
+          state.fileUrl = '';
+          state.fileLicense = '';
+          state.fileName = '';
+          updateFileMeta();
+          showError(err.message || 'Could not read that JSON file.');
+        }
+      };
+      reader.onerror = () => showError('Could not read that JSON file.');
+      reader.readAsText(file);
+    });
+
+    document.getElementById('tvPlay').addEventListener('click', () => {
+      const video = document.getElementById('video');
+      if (video.paused) video.play();
+      else video.pause();
+      refreshPlayerLabels();
+    });
+    document.getElementById('tvRes').addEventListener('click', openResMenu);
+    document.getElementById('tvFull').addEventListener('click', toggleFullscreen);
+    document.getElementById('video').addEventListener('play', refreshPlayerLabels);
+    document.getElementById('video').addEventListener('pause', refreshPlayerLabels);
+    document.addEventListener('fullscreenchange', refreshPlayerLabels);
+
+    document.addEventListener('keydown', (e) => {
+      if (state.playing) handlePlayerKey(e);
+      else handleFormKey(e);
+    });
+
     document.addEventListener('shaka-ui-loaded', () => {
       console.log('Shaka UI loaded successfully');
     });
@@ -299,6 +879,8 @@
       console.error('Shaka UI failed to load');
       showError('Shaka Player UI library failed to load.');
     });
+
+    document.getElementById('modeUrl').focus();
   </script>
 </body>
 
