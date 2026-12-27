@@ -348,9 +348,9 @@
         </div>
 
         <div id="filePanel" class="file-panel">
-          <p class="file-hint">Open a JSON file: { "url": "…", "license": "…" }</p>
-          <button type="button" class="btn-file" id="openFileBtn">Open JSON file</button>
-          <input type="file" id="jsonFile" accept=".json,application/json" hidden>
+          <p class="file-hint">Open a TXT file. Line 1 is the MPD URL, line 2 is the license URL.</p>
+          <button type="button" class="btn-file" id="openFileBtn">Open TXT file</button>
+          <input type="file" id="txtFile" accept=".txt,text/plain" hidden>
           <div class="file-meta" id="fileMeta">No file loaded.</div>
         </div>
 
@@ -441,15 +441,11 @@
     }
 
     function parseLicenseFile(text) {
-      const cleaned = text.replace(/^\uFEFF/, '').trim();
-      const data = JSON.parse(cleaned);
-      if (!data || typeof data !== 'object' || Array.isArray(data)) {
-        throw new Error('JSON must be an object: { "url", "license" }.');
-      }
-      const url = typeof data.url === 'string' ? data.url.trim() : '';
-      const license = typeof data.license === 'string' ? data.license.trim() : '';
-      if (!url) throw new Error('JSON is missing "url".');
-      if (!license) throw new Error('JSON is missing "license".');
+      const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/);
+      const url = (lines[0] || '').trim();
+      const license = (lines[1] || '').trim();
+      if (!url) throw new Error('TXT line 1 must be the MPD URL.');
+      if (!license) throw new Error('TXT line 2 must be the license URL.');
       return { url, license };
     }
 
@@ -642,8 +638,8 @@
     async function loadVideo() {
       const { manifestUri, licenseUrl } = currentSources();
 
-      if (!manifestUri) return showError(state.mode === 'file' ? 'Open a JSON file with "url" first.' : 'MPD manifest URL is required.');
-      if (!licenseUrl)  return showError(state.mode === 'file' ? 'Open a JSON file with "license" first.' : 'Widevine license URL is required.');
+      if (!manifestUri) return showError(state.mode === 'file' ? 'Open a TXT file with the MPD URL on line 1.' : 'MPD manifest URL is required.');
+      if (!licenseUrl)  return showError(state.mode === 'file' ? 'Open a TXT file with the license URL on line 2.' : 'Widevine license URL is required.');
 
       const loadBtn = document.getElementById('loadBtn');
       loadBtn.disabled = true;
@@ -731,7 +727,7 @@
       if (key === 'Enter' || key === ' ') {
         if (active.id === 'modeUrl') { e.preventDefault(); setMode('url'); }
         else if (active.id === 'modeFile') { e.preventDefault(); setMode('file'); }
-        else if (active.id === 'openFileBtn') { e.preventDefault(); document.getElementById('jsonFile').click(); }
+        else if (active.id === 'openFileBtn') { e.preventDefault(); document.getElementById('txtFile').click(); }
         else if (active.id === 'loadBtn') { e.preventDefault(); loadVideo(); }
         else if (isTextField(active) && key === 'Enter') {
           e.preventDefault();
@@ -829,9 +825,9 @@
     document.getElementById('modeFile').addEventListener('click', () => setMode('file'));
     document.getElementById('loadBtn').addEventListener('click', loadVideo);
     document.getElementById('openFileBtn').addEventListener('click', () => {
-      document.getElementById('jsonFile').click();
+      document.getElementById('txtFile').click();
     });
-    document.getElementById('jsonFile').addEventListener('change', (e) => {
+    document.getElementById('txtFile').addEventListener('change', (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
@@ -847,10 +843,10 @@
           state.fileLicense = '';
           state.fileName = '';
           updateFileMeta();
-          showError(err.message || 'Could not read that JSON file.');
+          showError(err.message || 'Could not read that TXT file.');
         }
       };
-      reader.onerror = () => showError('Could not read that JSON file.');
+      reader.onerror = () => showError('Could not read that TXT file.');
       reader.readAsText(file);
     });
 

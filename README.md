@@ -139,7 +139,7 @@ Powered by [Shaka Player](https://github.com/shaka-project/shaka-player), this p
 - Shaka Player 4.3.6 with built-in UI controls
 - Widevine DRM license server configuration
 - D-pad / TV remote control on the form and during playback
-- URL mode (paste the MPD and license URLs) or file mode (open a JSON file)
+- URL mode (paste the MPD and license URLs) or file mode (open a TXT file)
 - Resolution and fullscreen controls from the D-pad
 - Custom seek-bar colors
 - Browser support detection
@@ -147,10 +147,11 @@ Powered by [Shaka Player](https://github.com/shaka-project/shaka-player), this p
 **Usage:**
 1. Choose **URL mode** or **File mode**
 2. URL mode: enter the MPD manifest URL and the Widevine license server URL
-3. File mode: open a JSON file in this shape:
+3. File mode: open a TXT file. Line 1 is the MPD URL, line 2 is the license URL:
 
-```json
-{ "url": "https://example.com/content/manifest.mpd", "license": "https://license-server.example.com/widevine" }
+```
+https://example.com/content/manifest.mpd
+https://license-server.example.com/widevine
 ```
 
 4. Click **Load & Play**
